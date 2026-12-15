@@ -1,66 +1,60 @@
-from enum import StrEnum
+"""Native X.509 OIDs and local supplemental identifiers.
+
+Use native ObjectIdentifier instances for X.509 operations; convert to dotted
+strings at JSON/model boundaries. Custom values extend, not replace, the
+cryptography namespaces.
+"""
+
+from cryptography.x509.oid import (
+    AuthorityInformationAccessOID,
+    ExtendedKeyUsageOID,
+    ExtensionOID,
+    NameOID,
+    ObjectIdentifier,
+    OtherNameFormOID,
+    PublicKeyAlgorithmOID,
+    SignatureAlgorithmOID,
+)
+
+__all__ = [
+    "AuthorityInformationAccessOID",
+    "CustomOID",
+    "ExtendedKeyUsageOID",
+    "ExtensionOID",
+    "NameOID",
+    "ObjectIdentifier",
+    "OtherNameFormOID",
+    "PublicKeyAlgorithmOID",
+    "SignatureAlgorithmOID",
+]
 
 
-class OID(StrEnum):
+class CustomOID:
+    """Local identifiers not yet provided by our native OID facade."""
+
     ###########################################################################
-    # Subject attributes
+    # Russian distinguished name attributes (RFC 9215, section 5.1).
     ###########################################################################
-    CN = "2.5.4.3"
-    SN = "2.5.4.4"
-    GIVEN_NAME = "2.5.4.42"
-    C = "2.5.4.6"
-    L = "2.5.4.7"
-    S = "2.5.4.8"
-    STREET = "2.5.4.9"
-    O = "2.5.4.10"  # NOQA: E741
-    OU = "2.5.4.11"
-    T = "2.5.4.12"
+    INNLE = ObjectIdentifier("1.2.643.100.4")
+    OGRNIP = ObjectIdentifier("1.2.643.100.5")
     ###########################################################################
-    # Russian subject attributes
+    # Microsoft otherName form.
     ###########################################################################
-    INN = "1.2.643.3.131.1.1"
-    SNILS = "1.2.643.100.3"
-    GUID = "1.2.643.3.168.7"
-    LEGAL_ENTITY_INN = "1.2.643.100.4"
-    OGRN = "1.2.643.100.1"
+    USER_PRINCIPAL_NAME = ObjectIdentifier("1.3.6.1.4.1.311.20.2.3")
     ###########################################################################
-    # PKCS #9
+    # Russian certificate profile identifiers. IdentificationKind's precise
+    # placement/encoding is intentionally not modeled here.
     ###########################################################################
-    EMAIL_ADDRESS = "1.2.840.113549.1.9.1"
-    UNSTRUCTURED_NAME = "1.2.840.113549.1.9.2"
+    SUBJECT_SIGN_TOOL = ObjectIdentifier("1.2.643.100.111")
+    ISSUER_SIGN_TOOL = ObjectIdentifier("1.2.643.100.112")
+    IDENTIFICATION_KIND = ObjectIdentifier("1.2.643.100.114")
     ###########################################################################
-    # Microsoft
+    # GOST R 34.10-2012 public key identifiers (RFC 9215, section 4.1).
     ###########################################################################
-    USER_PRINCIPAL_NAME = "1.3.6.1.4.1.311.20.2.3"
-    CERTIFICATE_TEMPLATE = "1.3.6.1.4.1.311.21.7"
+    GOSTR3410_2012_256 = ObjectIdentifier("1.2.643.7.1.1.1.1")
+    GOSTR3410_2012_512 = ObjectIdentifier("1.2.643.7.1.1.1.2")
     ###########################################################################
-    # Russian certificate extensions
+    # Rosatom CA-specific identifiers; not Microsoft Smart Card Logon.
     ###########################################################################
-    SIGNATURE_DEVICE = "1.2.643.100.111"
-    ISSUER_SIGNATURE_AND_CA_TOOLS = "1.2.643.100.112"
-    IDENTITY_VERIFICATION_METHOD = "1.2.643.100.114"
-    ###########################################################################
-    # GOST algorithms
-    ###########################################################################
-    GOST3410_2012_256_PUBLIC_KEY = "1.2.643.7.1.1.1.1"
-    GOST3411_2012_256_SIGNATURE = "1.2.643.7.1.1.3.2"
-    ###########################################################################
-    # PKIX
-    ###########################################################################
-    AUTHORITY_INFORMATION_ACCESS = "1.3.6.1.5.5.7.1.1"
-    OCSP = "1.3.6.1.5.5.7.48.1"
-    CA_ISSUERS = "1.3.6.1.5.5.7.48.2"
-    ###########################################################################
-    # X.509 v3 extensions
-    ###########################################################################
-    SUBJECT_KEY_IDENTIFIER = "2.5.29.14"
-    KEY_USAGE = "2.5.29.15"
-    PRIVATE_KEY_USAGE_PERIOD = "2.5.29.16"
-    CRL_DISTRIBUTION_POINTS = "2.5.29.31"
-    CERTIFICATE_POLICIES = "2.5.29.32"
-    AUTHORITY_KEY_IDENTIFIER = "2.5.29.35"
-    EXTENDED_KEY_USAGE = "2.5.29.37"
-    ###########################################################################
-    # Extended Key Usage (EKU)
-    ###########################################################################
-    SMARTCARD_LOGIN = "1.2.643.3.168.6.1"
+    ROSATOM_GID = ObjectIdentifier("1.2.643.3.168.7")
+    ROSATOM_IN_PERSON_IDENTIFICATION = ObjectIdentifier("1.2.643.3.168.6.1")

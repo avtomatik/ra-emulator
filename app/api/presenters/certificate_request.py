@@ -1,5 +1,7 @@
-from app.api.dto.certificate_request import (CertificateRequestDetailDTO,
-                                             CertificateRequestSummaryDTO)
+from app.api.dto.certificate_request import (
+    CertificateRequestDetailDTO,
+    CertificateRequestSummaryDTO,
+)
 from app.domain.models.certificate_request import CertificateRequest
 
 

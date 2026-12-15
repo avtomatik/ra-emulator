@@ -2,8 +2,10 @@ from datetime import datetime
 from uuid import UUID
 
 from app.api.dto.base import DTOModel
-from app.domain.constants.enums import (RevocationReason,
-                                        RevocationRequestStatus)
+from app.domain.constants.enums import (
+    RevocationReason,
+    RevocationRequestStatus,
+)
 
 
 class RevocationRequestBaseDTO(DTOModel):

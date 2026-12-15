@@ -114,7 +114,8 @@ def test_multiple_folders_filter_and_retain_context_in_next_page(settings):
 
 def test_search_pagination_preserves_folder_and_query(settings):
     client = TestClient(create_app(settings))
-    # Every serial in the seeded dataset is hexadecimal, and '0' occurs in many.
+    # Every serial in the seeded dataset is hexadecimal,
+    # and '0' occurs in many.
     response = client.get(
         "/api/ra/certificates", params={"q": "0", "folder": "default"}
     )

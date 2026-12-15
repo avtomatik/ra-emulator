@@ -13,8 +13,10 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel
 
-from app.domain.constants.enums import (RevocationReason,
-                                        RevocationRequestStatus)
+from app.domain.constants.enums import (
+    RevocationReason,
+    RevocationRequestStatus,
+)
 from app.domain.models.certificate import Certificate
 from app.domain.models.revocation_request import RevocationRequest
 
@@ -48,7 +50,8 @@ class SQLiteStore:
 
     def initialize(self) -> None:
         with self.connection() as conn:
-            # WAL lets independent HTTP clients read during a write transaction.
+            # WAL lets independent HTTP clients read during a
+            # write transaction.
             conn.execute("PRAGMA journal_mode=WAL")
             conn.executescript(
                 """
@@ -109,12 +112,23 @@ class SQLiteStore:
         with self.connection() as conn:
             if folder is None:
                 rows = conn.execute(
-                    "SELECT payload FROM records WHERE kind=? ORDER BY ordinal",
+                    """
+                    SELECT payload
+                    FROM records
+                    WHERE kind=?
+                    ORDER BY ordinal
+                    """,
                     (kind,),
                 )
             else:
                 rows = conn.execute(
-                    "SELECT payload FROM records WHERE kind=? AND folder=? ORDER BY ordinal",
+                    """
+                    SELECT payload
+                    FROM records
+                    WHERE kind=?
+                    AND folder=?
+                    ORDER BY ordinal
+                    """,
                     (kind, folder),
                 )
             return [model_type.model_validate_json(row[0]) for row in rows]
@@ -182,7 +196,8 @@ class SQLiteStore:
                         )
                     ):
                         raise WorkflowConflict(
-                            "An active or completed revocation request already exists"
+                            "An active or completed "
+                            "revocation request already exists"
                         )
                 request = RevocationRequest(
                     rev_request_id=uuid4(),
@@ -214,7 +229,9 @@ class SQLiteStore:
         approve: bool,
         resolver_id: UUID | None = None,
     ) -> RevocationRequest:
-        """Commit request resolution and the certificate's status atomically."""
+        """
+        Commit request resolution and the certificate's status atomically.
+        """
         with self.connection() as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:

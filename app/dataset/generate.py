@@ -9,7 +9,7 @@ from app.config.settings import Settings, get_settings
 from app.dataset.crypto import build_x509_certificate
 from app.dataset.models import Dataset
 from app.domain.constants.enums import Gender
-from app.domain.constants.oids import OID
+from app.domain.constants.oids import CustomOID, NameOID
 from app.domain.models.certificate import Certificate
 from app.domain.models.certificate_request import CertificateRequest
 from app.domain.models.revocation_request import RevocationRequest
@@ -33,23 +33,23 @@ def make_user(rng: Random):
             fake.middle_name_male(),
             fake.last_name_male(),
         )
-    cn = f"{last} {first} {middle}"
+    common_name = f"{last} {first} {middle}"
     return {
         "id": str(uuid.uuid4()),
         "nameAttributes": {
-            OID.CN: cn,
-            OID.SN: last,
-            OID.GIVEN_NAME: first,
-            OID.C: "RU",
-            OID.INN: fake.individuals_inn(),
-            OID.SNILS: fake.snils(),
-            OID.T: fake.job(),
-            OID.GUID: fake.numerify(text="#" * 6),
+            NameOID.COMMON_NAME: common_name,
+            NameOID.SURNAME: last,
+            NameOID.GIVEN_NAME: first,
+            NameOID.COUNTRY_NAME: "RU",
+            NameOID.INN: fake.individuals_inn(),
+            NameOID.SNILS: fake.snils(),
+            NameOID.TITLE: fake.job(),
+            CustomOID.ROSATOM_GID: fake.numerify(text="#" * 6),
         },
         "createdWhen": (
             datetime.now(timezone.utc) - timedelta(hours=2)
         ).isoformat(),
-        "distinguishedName": f"CN={cn},O={fake.company()}",
+        "distinguishedName": f"CN={common_name},O={fake.company()}",
     }
 
 
@@ -71,9 +71,9 @@ def make_certificate(user, request, rng: Random):
     not_before = now - timedelta(days=1)
     not_after = now + timedelta(days=365)
     name_attributes = dict(user["nameAttributes"])
-    common_name = name_attributes.get(OID.CN)
+    common_name = name_attributes.get(NameOID.COMMON_NAME)
     if common_name:
-        name_attributes[OID.CN] = common_name[:64]
+        name_attributes[NameOID.COMMON_NAME] = common_name[:64]
     cert, der = build_x509_certificate(
         subject_attributes=name_attributes,
         serial=serial,

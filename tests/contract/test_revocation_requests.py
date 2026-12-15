@@ -31,7 +31,7 @@ def test_revocation_detail_links_to_revoked_certificate(
     assert body["revRequestId"] == request_id
     assert body["revocationReason"] == "KeyCompromise"
     assert body["folder"] == "default"
-    certificate = client.get(f'{certificates_url}/{body["certificateId"]}')
+    certificate = client.get(f"{certificates_url}/{body['certificateId']}")
     assert certificate.status_code == 200
     certificate_data = certificate.json()
     assert certificate_data["status"] == "Revoked"

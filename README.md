@@ -67,7 +67,8 @@ GET /api/ra/users
 ```
 
 Without a `folder` parameter, the certificates endpoint lists all folders in
-legacy insertion order. Supplying `folder` restricts the collection. If there
+descending creation-time order, with a deterministic identifier tie-breaker.
+Supplying `folder` restricts the collection. If there
 is only one folder, `GET /certificates?folder=default` and
 `GET /certificates` give identical items, page by page. Unknown folders return
 an empty list; a certificate detail can be retrieved by UUID without specifying
@@ -77,6 +78,24 @@ Collections use `items`, optional `_links.next.href`, and opaque `pageToken`
 links. Default page size is **20**; search supports `q` and, for certificate and
 revocation lists, `value` as an alias. Follow the returned next URL rather than
 constructing offsets. Pagination links keep search and folder parameters.
+
+Certificate pagination models the captured RA wire layout: 24 bytes encoded
+as 32 unpadded Base64URL characters, consisting of a 16-byte record identifier
+and 8 little-endian .NET DateTime ticks (UTC, 100 ns since year 1). UUIDv4
+identifiers use GUID little-endian bytes; UUIDv1 uses the historical observed
+network-order pattern. The sample does not identify canonical UUID text.
+
+The emulator uses `createdWhen` and the last returned record as its cursor,
+with descending wire identifier bytes to break timestamp ties. These are
+explicit modeling choices, not verified upstream semantics. A cursor must
+match a record in the current filtered collection; deleted or unknown anchors
+return `400 INVALID_PAGE_TOKEN`. Tokens are not signed or authorization
+credentials. Newly inserted records ahead of the anchor do not shift the next
+page. This is a live view, not snapshot isolation. Old synthetic certificate
+offset tokens are no longer accepted: restart traversal from the first URL.
+Other collections retain their existing offset-based pagination because the
+capture covers certificates only. The 20-item page size remains unchanged;
+URL logs and synchronization counters do not establish an exact RA page size.
 
 ## Revocation requests: paginated reads and simulated writes
 
@@ -158,6 +177,46 @@ legacy placeholder revocation requests are ignored. After migration, the
 SQLite database is authoritative, even if the old JSON files change. Do not
 copy an active WAL database file using a bare file-copy operation; use SQLite's
 backup API or stop the emulator first.
+
+## X.509 object identifiers
+
+`app.domain.constants.oids` is the single application import point for OID
+namespaces. It re-exports native `cryptography.x509.oid` classes without
+wrapping or duplicating their constants. `CustomOID` supplies the additional
+supplemental identifiers as native `ObjectIdentifier` instances.
+
+Use native OIDs as keys when generating X.509 subjects. `build_subject` also
+accepts older dotted-string keys. `NameAttributes` normalizes native OID keys,
+dotted strings, Python field names, and API aliases before Pydantic validation.
+Unknown native OID keys are preserved as dotted strings; conflicting values
+for the same known attribute are rejected. JSON and SQLite continue to use
+string keys, and the committed HTTP/OpenAPI property names remain unchanged.
+
+Local names follow the published identifiers and proposed upstream naming:
+`INNLE`, `OGRNIP`, `USER_PRINCIPAL_NAME`, `SUBJECT_SIGN_TOOL`,
+`ISSUER_SIGN_TOOL`, `IDENTIFICATION_KIND`, `GOSTR3410_2012_256`, and
+`GOSTR3410_2012_512`. The Rosatom-specific `ROSATOM_GID` and
+`ROSATOM_IN_PERSON_IDENTIFICATION` remain local. Microsoft Smart Card Logon
+is already available as `ExtendedKeyUsageOID.SMARTCARD_LOGON`; it is not
+an alias of the Rosatom identification marker.
+
+The Python attribute names follow the revised terminology while explicit
+serialization aliases preserve the established RA wire contract, including
+`smartcardLogin` for the existing Rosatom marker. This is a historical RA
+wire name, not an assertion that the OID denotes Microsoft Smart Card Logon.
+No new typed API fields are introduced for OGRNIP or the 512-bit public key
+OID. IdentificationKind's precise certificate placement and encoding remain
+unverified; this refactor does not alter certificate construction or add
+GOST cryptographic support. See RFC 9215 for the standardized Russian OIDs.
+
+Obsolete Python persistence-name aliases are no longer supported. Start with
+an empty database or explicitly regenerate synthetic records using
+`uv run python -m app.dataset.generate` after stopping the emulator. This is
+a destructive reset of the configured emulator database, not a migration.
+The distribution does not include a database; first start can bootstrap it.
+Scalar OID fields in RA payloads (`publicKeyOid`, `signatureOid`,
+`templateOid`, extension `oid`) remain strings: they are wire metadata, not
+X.509 construction inputs.
 
 ## Tests, API schema, and integration
 

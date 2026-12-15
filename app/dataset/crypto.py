@@ -1,19 +1,29 @@
 import hashlib
+from collections.abc import Mapping
 from datetime import datetime
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.x509.oid import NameOID, ObjectIdentifier
+
+from app.domain.constants.oids import NameOID, ObjectIdentifier
 
 
-def build_subject(name_attributes: dict[str, str]) -> x509.Name:
-    attributes = []
-    for oid, value in name_attributes.items():
-        attributes.append(
-            x509.NameAttribute(ObjectIdentifier(str(oid)), value)
-        )
-    return x509.Name(attributes)
+def build_subject(
+    name_attributes: Mapping[ObjectIdentifier | str, str],
+) -> x509.Name:
+    """Build a subject from native OIDs or dotted-string keys."""
+    return x509.Name(
+        [
+            x509.NameAttribute(
+                oid
+                if isinstance(oid, ObjectIdentifier)
+                else ObjectIdentifier(oid),
+                value,
+            )
+            for oid, value in name_attributes.items()
+        ]
+    )
 
 
 def deterministic_int(seed: str) -> int:
@@ -27,7 +37,7 @@ def generate_keypair():
 
 def build_x509_certificate(
     *,
-    subject_attributes: dict[str, str],
+    subject_attributes: Mapping[ObjectIdentifier | str, str],
     serial: str,
     not_before: datetime,
     not_after: datetime,

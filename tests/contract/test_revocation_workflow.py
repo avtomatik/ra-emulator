@@ -1,4 +1,6 @@
-"""Contract, transaction and durability checks for synthetic write operations."""
+"""
+Contract, transaction and durability checks for synthetic write operations.
+"""
 
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlsplit
@@ -217,9 +219,11 @@ def test_concurrent_creation_allows_one_request(client):
     with ThreadPoolExecutor(max_workers=2) as executor:
         result = list(
             executor.map(
-                lambda _: client.post(
-                    "/api/ra/revRequests", json=payload
-                ).status_code,
+                lambda _: (
+                    client.post(
+                        "/api/ra/revRequests", json=payload
+                    ).status_code
+                ),
                 (1, 2),
             )
         )

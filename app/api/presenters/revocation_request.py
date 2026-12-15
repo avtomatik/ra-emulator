@@ -1,5 +1,7 @@
-from app.api.dto.revocation_request import (RevocationRequestDetailDTO,
-                                            RevocationRequestSummaryDTO)
+from app.api.dto.revocation_request import (
+    RevocationRequestDetailDTO,
+    RevocationRequestSummaryDTO,
+)
 from app.domain.models.revocation_request import RevocationRequest
 
 

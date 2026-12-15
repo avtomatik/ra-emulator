@@ -1,4 +1,6 @@
-"""FastAPI composition root; no globals for request-scoped database connections."""
+"""
+FastAPI composition root; no globals for request-scoped database connections.
+"""
 
 from fastapi import FastAPI
 

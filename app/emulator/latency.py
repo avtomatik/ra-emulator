@@ -1,4 +1,7 @@
-"""Optional fault injection for contract-testing clients (never affects health checks)."""
+"""
+Optional fault injection for contract-testing clients
+(never affects health checks).
+"""
 
 import asyncio
 import random

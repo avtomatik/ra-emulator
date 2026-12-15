@@ -41,5 +41,7 @@ class Settings(BaseSettings):
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    """Process-wide cached settings; explicit Settings(...) remains testable."""
+    """
+    Process-wide cached settings; explicit Settings(...) remains testable.
+    """
     return Settings()

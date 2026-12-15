@@ -1,4 +1,6 @@
-"""Isolation: every HTTP test gets its own copy of one synthetic SQLite seed."""
+"""
+Isolation: every HTTP test gets its own copy of one synthetic SQLite seed.
+"""
 
 import sqlite3
 from pathlib import Path

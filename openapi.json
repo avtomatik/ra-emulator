@@ -1531,7 +1531,7 @@
             ],
             "title": "Snils"
           },
-          "guid": {
+          "gid": {
             "anyOf": [
               {
                 "type": "string"
@@ -1540,7 +1540,7 @@
                 "type": "null"
               }
             ],
-            "title": "Guid"
+            "title": "Gid"
           },
           "legalEntityInn": {
             "anyOf": [
@@ -1597,7 +1597,7 @@
             ],
             "title": "Userprincipalname"
           },
-          "certificateTemplate": {
+          "msCertificateTemplate": {
             "anyOf": [
               {
                 "type": "string"
@@ -1606,7 +1606,7 @@
                 "type": "null"
               }
             ],
-            "title": "Certificatetemplate"
+            "title": "Mscertificatetemplate"
           },
           "signatureDevice": {
             "anyOf": [

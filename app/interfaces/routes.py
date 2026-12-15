@@ -3,13 +3,17 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query
 
 from app.api.dto.certificate import CertificateDetailDTO, CertificateSummaryDTO
-from app.api.dto.certificate_request import (CertificateRequestDetailDTO,
-                                             CertificateRequestSummaryDTO)
+from app.api.dto.certificate_request import (
+    CertificateRequestDetailDTO,
+    CertificateRequestSummaryDTO,
+)
 from app.api.dto.pagination import PageResult
-from app.api.dto.revocation_request import (CreateRevocationRequestDTO,
-                                            ResolveRevocationRequestDTO,
-                                            RevocationRequestDetailDTO,
-                                            RevocationRequestSummaryDTO)
+from app.api.dto.revocation_request import (
+    CreateRevocationRequestDTO,
+    ResolveRevocationRequestDTO,
+    RevocationRequestDetailDTO,
+    RevocationRequestSummaryDTO,
+)
 from app.api.dto.user import UserSummaryDTO
 from app.application.certificate_requests import CertificateRequestService
 from app.application.certificates import CertificateService

@@ -6,12 +6,16 @@ available. Database operations, not HTTP requests, enforce its invariants.
 from uuid import UUID
 
 from app.api.dto.pagination import PageResult
-from app.api.dto.revocation_request import (CreateRevocationRequestDTO,
-                                            ResolveRevocationRequestDTO,
-                                            RevocationRequestDetailDTO,
-                                            RevocationRequestSummaryDTO)
+from app.api.dto.revocation_request import (
+    CreateRevocationRequestDTO,
+    ResolveRevocationRequestDTO,
+    RevocationRequestDetailDTO,
+    RevocationRequestSummaryDTO,
+)
 from app.api.presenters.revocation_request import (
-    revocation_request_detail, revocation_request_summaries)
+    revocation_request_detail,
+    revocation_request_summaries,
+)
 from app.emulator.paginator import Paginator
 from app.repositories.revocation_request import RevocationRequestRepository
 

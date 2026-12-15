@@ -2,7 +2,9 @@ import json
 
 
 def _normalize_bytes_schema(schema):
-    """Ignore known FastAPI 0.128 vs 0.138 OpenAPI bytes encoding difference."""
+    """
+    Ignore known FastAPI 0.128 vs 0.138 OpenAPI bytes encoding difference.
+    """
     for name, field in (
         ("CertificateDetailDTO", "rawCertificate"),
         ("CertificateRequestDetailDTO", "rawRequest"),

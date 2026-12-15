@@ -1,10 +1,14 @@
 from uuid import UUID
 
-from app.api.dto.certificate_request import (CertificateRequestDetailDTO,
-                                             CertificateRequestSummaryDTO)
+from app.api.dto.certificate_request import (
+    CertificateRequestDetailDTO,
+    CertificateRequestSummaryDTO,
+)
 from app.api.dto.pagination import PageResult
 from app.api.presenters.certificate_request import (
-    certificate_request_detail, certificate_request_summaries)
+    certificate_request_detail,
+    certificate_request_summaries,
+)
 from app.emulator.paginator import Paginator
 from app.repositories.certificate_request import CertificateRequestRepository
 

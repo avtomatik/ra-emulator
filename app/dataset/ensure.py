@@ -1,4 +1,6 @@
-"""Non-destructive first-start setup, including migration of older JSON seeds."""
+"""
+Non-destructive first-start setup, including migration of older JSON seeds.
+"""
 
 import logging
 
@@ -24,8 +26,10 @@ def ensure_dataset_exists(settings: Settings) -> SQLiteStore:
             load_dataset(default_folder=settings.certificate_folders[0])
         )
     else:
-        # Auto-bootstrap preserves the original one-command local development experience.
-        # Unlike the old Docker entrypoint, restarts NEVER regenerate existing data.
+        # Auto-bootstrap preserves the original one-command
+        # local development experience.
+        # Unlike the old Docker entrypoint, restarts NEVER
+        # regenerate existing data.
         from app.dataset.generate import build_dataset
 
         log.info(

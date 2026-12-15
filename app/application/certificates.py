@@ -2,8 +2,10 @@ from uuid import UUID
 
 from app.api.dto.certificate import CertificateDetailDTO, CertificateSummaryDTO
 from app.api.dto.pagination import PageResult
-from app.api.presenters.certificate import (certificate_detail,
-                                            certificate_summaries)
+from app.api.presenters.certificate import (
+    certificate_detail,
+    certificate_summaries,
+)
 from app.emulator.paginator import Paginator
 from app.repositories.certificate import CertificateRepository
 
@@ -34,10 +36,14 @@ class CertificateService:
             parameters["folder"] = folder
         if query:
             parameters[search_parameter] = query
-        page = Paginator.paginate(
+        page = Paginator.paginate_records(
             items=certificates,
             page_token=page_token,
             endpoint=self.endpoint,
+            record_key=lambda certificate: (
+                certificate.id,
+                certificate.created_when,
+            ),
             query_params=parameters,
         )
         return PageResult(
